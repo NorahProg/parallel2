@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Parallel - منصة التخطيط الدراسي</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #111827;
+      --muted: #94a3b8;
+      --text: #e5e7eb;
+      --brand: #22d3ee;
+      --accent: #f59e0b;
+      --ring: rgba(34, 211, 238, .35);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: linear-gradient(180deg, #0f172a, #0b1220);
+      color: var(--text);
+      font-family: "Tajawal", system-ui, -apple-system, Segoe UI, Roboto, "Helvetica Neue", Arial;
+      overflow-x: hidden;
+    }
+    .container {
+      max-width: 1200px;
+      margin: auto;
+      padding: 24px;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+    .card {
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(180deg, #0d1220, #0b1020);
+      border: 1px solid #1f2937;
+      border-radius: 20px;
+      box-shadow: 0 10px 35px rgba(0, 0, 0, .35);
+      width: 100%;
+    }
+    #bgFX {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      opacity: .6;
+      filter: saturate(110%);
+    }
+    .layer-fore {
+      position: relative;
+      z-index: 1;
+    }
+    header {
+      padding: 60px 24px 40px;
+      text-align: center;
+    }
+    .title {
+      font-size: clamp(4rem, 12vw, 8rem);
+      font-weight: 900;
+      background: linear-gradient(135deg, #67e8f9, #60a5fa, #a78bfa);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      letter-spacing: -0.05em;
+      line-height: 1;
+      margin-bottom: 2rem;
+      opacity: 0;
+      transform: scale(0.5);
+      filter: blur(20px);
+      animation: titleAppear 1.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    @keyframes titleAppear {
+      to {
+        opacity: 1;
+        transform: scale(1);
+        filter: blur(0);
+      }
+    }
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(30px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    .subtitle-container {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+      flex-wrap: wrap;
+      opacity: 0;
+      animation: fadeInUp 0.8s ease-out 0.5s forwards;
+    }
+    .sparkle {
+      width: 1.5rem;
+      height: 1.5rem;
+    }
+    .subtitle {
+      font-size: clamp(1rem, 2.5vw, 1.5rem);
+      color: #cbd5e1;
+      font-weight: 300;
+      max-width: 48rem;
+    }
+    .description {
+      font-size: clamp(0.9rem, 2vw, 1.1rem);
+      color: #94a3b8;
+      margin-bottom: 3rem;
+      opacity: 0;
+      animation: fadeInUp 0.8s ease-out 0.7s forwards;
+    }
+    .features-section {
+      padding: 20px 24px 40px;
+    }
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 1rem;
+      max-width: 56rem;
+      margin: 0 auto 4rem;
+    }
+    .feature-card {
+      backdrop-filter: blur(16px);
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 1rem;
+      padding: 1.5rem;
+      text-align: center;
+      transition: all 0.3s ease;
+      opacity: 0;
+      animation: fadeInUp 0.8s ease-out forwards;
+    }
+    .feature-card:nth-child(1) { animation-delay: 0.9s; }
+    .feature-card:nth-child(2) { animation-delay: 1s; }
+    .feature-card:nth-child(3) { animation-delay: 1.1s; }
+    .feature-card:nth-child(4) { animation-delay: 1.2s; }
+    .feature-card:hover {
+      background: rgba(255, 255, 255, 0.1);
+      transform: translateY(-4px);
+    }
+    .feature-icon {
+      width: 2rem;
+      height: 2rem;
+      margin: 0 auto 0.75rem;
+      color: #22d3ee;
+    }
+    .feature-label {
+      font-size: 0.875rem;
+      color: #cbd5e1;
+    }
+    .pricing-section {
+      padding: 20px 24px 40px;
+      display: flex;
+      justify-content: center;
+    }
+    .pricing-card {
+      backdrop-filter: blur(24px);
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.05));
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 1.5rem;
+      padding: 2rem;
+      max-width: 28rem;
+      width: 100%;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+      opacity: 0;
+      animation: fadeInUp 0.8s ease-out 1.3s forwards;
+    }
+    .pricing-header {
+      text-align: center;
+      margin-bottom: 1.5rem;
+    }
+    .pricing-label {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: #94a3b8;
+      margin-bottom: 0.5rem;
+    }
+    .price-container {
+      display: flex;
+      align-items: baseline;
+      justify-content: center;
+      gap: 0.5rem;
+    }
+    .price {
+      font-size: 4rem;
+      font-weight: 700;
+      background: linear-gradient(135deg, #fcd34d, #fb923c);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .currency {
+      font-size: 2rem;
+      color: #cbd5e1;
+      font-weight: 300;
+    }
+    .pricing-period {
+      font-size: 0.875rem;
+      color: #94a3b8;
+      margin-top: 0.5rem;
+    }
+    .cta-button {
+      position: relative;
+      width: 100%;
+      padding: 1rem 2rem;
+      font-size: 1.125rem;
+      font-weight: 600;
+      color: white;
+      background: linear-gradient(135deg, #06b6d4, #2563eb);
+      border: none;
+      border-radius: 1rem;
+      cursor: pointer;
+      overflow: hidden;
+      transition: all 0.3s ease;
+    }
+    .cta-button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 0 40px rgba(34, 211, 238, 0.6);
+    }
+    .cta-button::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+      transition: left 0.5s;
+    }
+    .cta-button:hover::before {
+      left: 100%;
+    }
+    .button-content {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      position: relative;
+      z-index: 1;
+    }
+    .arrow {
+      width: 1.25rem;
+      height: 1.25rem;
+      transition: transform 0.3s ease;
+    }
+    .cta-button:hover .arrow {
+      transform: translateX(-4px);
+    }
+    .limited-spots {
+      font-size: 0.75rem;
+      color: #64748b;
+      text-align: center;
+      margin-top: 1rem;
+    }
+    .footer {
+      padding: 24px;
+      text-align: center;
+      font-size: 0.875rem;
+      color: #475569;
+      opacity: 0;
+      animation: fadeInUp 0.8s ease-out 1.5s forwards;
+    }
+    @media (max-width: 768px) {
+      .features-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="card">
+      <canvas id="bgFX" aria-hidden="true"></canvas>
+      
+      <header class="layer-fore">
+        <h1 class="title">Parallel</h1>
+        
+        <div class="subtitle-container">
+          <svg class="sparkle" fill="none" stroke="#fbbf24" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"/>
+          </svg>
+          <p class="subtitle">منصة متخصصة توفر خطط دراسية مصممة خصيصًا</p>
+          <svg class="sparkle" fill="none" stroke="#22d3ee" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"/>
+          </svg>
+        </div>
+        
+        <p class="description">لطلاب الجامعات في المملكة العربية السعودية</p>
+      </header>
+
+      <section class="features-section layer-fore">
+        <div class="features-grid">
+          <div class="feature-card">
+            <svg class="feature-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
+            </svg>
+            <p class="feature-label">تخطيط ذكي</p>
+          </div>
+          
+          <div class="feature-card">
+            <svg class="feature-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path d="M12 14l9-5-9-5-9 5 9 5z"/><path d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 14l9-5-9-5-9 5 9 5zm0 0l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14zm-4 6v-7.5l4-2.222"/>
+            </svg>
+            <p class="feature-label">تركيز أكاديمي</p>
+          </div>
+          
+          <div class="feature-card">
+            <svg class="feature-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+            </svg>
+            <p class="feature-label">مزامنة الفصول</p>
+          </div>
+          
+          <div class="feature-card">
+            <svg class="feature-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+            </svg>
+            <p class="feature-label">تتبع الأهداف</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="pricing-section layer-fore">
+        <div class="pricing-card">
+          <div class="pricing-header">
+            <p class="pricing-label">سعر الوصول المبكر</p>
+            <div class="price-container">
+              <span class="price">400</span>
+              <span class="currency">ريال</span>
+            </div>
+            <p class="pricing-period">لكل فصل دراسي</p>
+          </div>
+          
+          <button class="cta-button">
+            <span class="button-content">
+              <svg class="arrow" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 17l-5-5m0 0l5-5m-5 5h12"/>
+              </svg>
+              كن من الأوائل
+            </span>
+          </button>
+        </div>
+      </section>
+
+      <footer class="footer layer-fore">
+        <p>© 2025 Parallel. تمكين الطلاب السعوديين للتفوق.</p>
+      </footer>
+    </div>
+  </div>
+
+  <script>
+    // ===== Interactive Background Effects =====
+    (function() {
+      const canvas = document.getElementById('bgFX');
+      if (!canvas) return;
+      
+      const card = document.querySelector('.card');
+      const ctx = canvas.getContext('2d');
+      
+      const state = {
+        W: 0,
+        H: 0,
+        dpi: Math.max(1, window.devicePixelRatio || 1),
+        particles: [],
+        parallax: { x: 0, y: 0 },
+        reduce: window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      };
+
+      const EMOJIS = ['📚', '🎓', '📖', '✏️', '📝', '🎯', '⭐', '💡'];
+      const GLOWS = [
+        'rgba(34,211,238,0.65)',   // cyan
+        'rgba(245,158,11,0.65)',   // amber
+        'rgba(167,139,250,0.65)',  // violet
+        'rgba(52,211,153,0.65)'    // emerald
+      ];
+      
+      const rnd = (a, b) => Math.random() * (b - a) + a;
+
+      function resize() {
+        const r = card.getBoundingClientRect();
+        state.W = Math.max(1, Math.floor(r.width));
+        state.H = Math.max(1, Math.floor(r.height));
+        canvas.width = state.W * state.dpi;
+        canvas.height = state.H * state.dpi;
+        canvas.style.width = state.W + 'px';
+        canvas.style.height = state.H + 'px';
+        ctx.setTransform(state.dpi, 0, 0, state.dpi, 0, 0);
+      }
+
+      function make() {
+        return {
+          x: rnd(0, state.W),
+          y: rnd(0, state.H),
+          vx: rnd(-0.12, 0.12),
+          vy: rnd(-0.42, -0.15),
+          s: rnd(18, 36),
+          rot: rnd(0, Math.PI * 2),
+          vr: rnd(-0.01, 0.01),
+          g: EMOJIS[Math.floor(rnd(0, EMOJIS.length))],
+          glow: GLOWS[Math.floor(rnd(0, GLOWS.length))],
+          a: rnd(0.55, 0.95)
+        };
+      }
+
+      function draw(p) {
+        ctx.save();
+        const px = p.x + state.parallax.x * (p.s / 36);
+        const py = p.y + state.parallax.y * (p.s / 36);
+        ctx.translate(px, py);
+        ctx.rotate(p.rot);
+        ctx.globalAlpha = p.a;
+        
+        // Glow halo
+        const r = p.s * 1.6;
+        const grad = ctx.createRadialGradient(0, 0, r * 0.2, 0, 0, r);
+        grad.addColorStop(0, p.glow);
+        grad.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(0, 0, r, 0, Math.PI * 2);
+        ctx.fill();
+        
+        // Emoji with shadow
+        ctx.shadowColor = p.glow;
+        ctx.shadowBlur = 18;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.font = `${Math.round(p.s * 1.6)}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji","sans-serif"`;
+        ctx.fillText(p.g, 0, 0);
+        ctx.shadowBlur = 0;
+        ctx.restore();
+      }
+
+      function step() {
+        ctx.clearRect(0, 0, state.W, state.H);
+        for (const p of state.particles) {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.rot += p.vr;
+          if (p.y < -40) {
+            p.y = state.H + 40;
+            p.x = rnd(0, state.W);
+          }
+          if (p.x < -40) p.x = state.W + 40;
+          else if (p.x > state.W + 40) p.x = -40;
+          draw(p);
+        }
+        if (!state.reduce) requestAnimationFrame(step);
+      }
+
+      function burst(x, y) {
+        for (let i = 0; i < 12; i++) {
+          const p = make();
+          p.x = x;
+          p.y = y;
+          p.vx = rnd(-1.2, 1.2);
+          p.vy = rnd(-1.6, -0.3);
+          p.s = rnd(20, 34);
+          state.particles.push(p);
+        }
+      }
+
+      function onMove(e) {
+        const r = card.getBoundingClientRect();
+        const mx = e.clientX - r.left;
+        const my = e.clientY - r.top;
+        state.parallax.x = (mx - state.W / 2) * 0.05;
+        state.parallax.y = (my - state.H / 2) * 0.05;
+      }
+
+      function onClick(e) {
+        const r = card.getBoundingClientRect();
+        burst(e.clientX - r.left, e.clientY - r.top);
+      }
+
+      function init() {
+        resize();
+        state.particles = [];
+        const N = Math.min(70, Math.max(35, Math.floor(state.W * state.H / 11000)));
+        for (let i = 0; i < N; i++) state.particles.push(make());
+        step();
+      }
+
+      window.addEventListener('resize', resize);
+      card.addEventListener('mousemove', onMove);
+      card.addEventListener('click', onClick);
+      init();
+    })();
+  </script>
+</body>
+</html>
